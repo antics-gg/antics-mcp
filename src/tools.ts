@@ -1,0 +1,83 @@
+/**
+ * MCP tool implementations as plain async functions over an ApiClient — kept separate from
+ * the stdio wiring (server.ts) so they're unit-testable against a real core server without
+ * the MCP transport. Each returns `{ text, data }`; the server wraps `text` into MCP content.
+ *
+ * Keyless principle (PLAN §9): the MCP is useful before login — deploy_game with no project
+ * returns an ephemeral URL. Owner-scoped tools (create_project, list_projects) need the CLI's
+ * stored token; when it's missing/expired they return an actionable message (run `npx antics-cli
+ * login`) instead of throwing, so the agent can relay the fix.
+ */
+
+import { ApiError, type ApiClient } from "antics-client";
+
+export interface ToolResult {
+  text: string;
+  data: unknown;
+}
+
+const LOGIN_HELP =
+  "Not logged in (this tool is owner-scoped). Ask the user to run `npx antics-cli login` in a terminal " +
+  "(GitHub sign-in), then retry. deploy_game works without login — it returns an ephemeral keyless URL.";
+
+function isAuthError(e: unknown): boolean {
+  return e instanceof ApiError && e.status === 401;
+}
+
+export async function deployGameTool(
+  client: ApiClient,
+  args: { html: string; projectId?: string },
+): Promise<ToolResult> {
+  const r = await client.deployGame(args.html, args.projectId ? { project: args.projectId } : {});
+  return {
+    text:
+      `Deployed (${r.size} bytes).\n` +
+      `Play / start a session: ${r.playUrl}\n` +
+      `It redirects to a /r/<code> URL — share THAT link so others join the same room.`,
+    data: r,
+  };
+}
+
+export async function createProjectTool(client: ApiClient, args: { name: string }): Promise<ToolResult> {
+  try {
+    const r = await client.createProject(args.name);
+    return {
+      text:
+        `Created project "${r.project.name}" (id ${r.project.id}).\n` +
+        `publishableKey: ${r.publishableKey}\n` +
+        `secretKey (shown once — store it now): ${r.secretKey}`,
+      data: r,
+    };
+  } catch (e) {
+    if (isAuthError(e)) return { text: LOGIN_HELP, data: null };
+    throw e;
+  }
+}
+
+export async function getLeaderboardTool(
+  client: ApiClient,
+  args: { projectId: string; board?: string },
+): Promise<ToolResult> {
+  const entries = await client.getLeaderboard(args.projectId, args.board);
+  return {
+    text: entries.length
+      ? entries.map((e) => `${e.rank}. ${e.name} — ${e.score}`).join("\n")
+      : "No scores yet on this board.",
+    data: entries,
+  };
+}
+
+export async function listProjectsTool(client: ApiClient): Promise<ToolResult> {
+  try {
+    const projects = await client.listProjects();
+    return {
+      text: projects.length
+        ? projects.map((p) => `${p.id}  ${p.name}`).join("\n")
+        : "No projects yet. Create one with create_project.",
+      data: projects,
+    };
+  } catch (e) {
+    if (isAuthError(e)) return { text: LOGIN_HELP, data: null };
+    throw e;
+  }
+}

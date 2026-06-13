@@ -1,0 +1,29 @@
+{
+  "name": "antics-mcp",
+  "version": "0.1.1",
+  "description": "Multiplayer for your game, in one prompt — an MCP server that lets an AI agent deploy a web game to a playable multiplayer URL (rooms, state sync, leaderboards).",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "homepage": "https://antics.gg",
+  "bugs": { "url": "https://antics.gg" },
+  "repository": { "type": "git", "url": "git+https://github.com/antics-gg/antics-mcp.git" },
+  "keywords": ["mcp", "model-context-protocol", "modelcontextprotocol", "ai", "agent", "multiplayer", "games", "gamedev", "websocket", "realtime", "claude", "cursor"],
+  "author": "antics (https://antics.gg)",
+  "bin": { "antics-mcp": "./dist/server.js" },
+  "main": "./dist/server.js",
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "build": "tsup src/server.ts --format esm --clean",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "antics-client": "^0.1.0",
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2"
+  }
+}

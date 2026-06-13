@@ -1,0 +1,46 @@
+antics Software License
+
+Copyright (c) 2026 Simon Patole (operating as antics). All rights reserved.
+
+This package ("the Software") is part of antics (https://antics.gg), a commercial,
+closed-source product. It is published so that you can build on the antics service.
+It is NOT open-source software.
+
+1. License grant. Subject to your compliance with this license and the antics Terms of
+   Service (https://antics.gg/terms), antics grants you a non-exclusive, worldwide,
+   royalty-free, non-transferable license to install and use the Software, and to
+   incorporate it into your own applications and games, solely to develop, test, and
+   operate those applications and games in connection with the antics service.
+   Commercial use for this purpose is permitted.
+
+2. Restrictions. Except as expressly permitted in Section 1, you may not:
+   (a) redistribute, sell, sublicense, or publish the Software as a standalone product, or
+       as part of any software development kit, library, template, or service other than
+       your own application;
+   (b) modify, adapt, or create derivative works of the Software, other than as reasonably
+       required to integrate it into your application;
+   (c) use the Software, in whole or in part, to build, train, or operate any product or
+       service that competes with antics;
+   (d) reverse engineer, decompile, or attempt to derive the source code of the antics
+       service or any non-public component, except to the extent this restriction is
+       prohibited by applicable law;
+   (e) remove, obscure, or alter any copyright, trademark, or other proprietary notice.
+
+3. Reservation of rights. antics and its licensors retain all right, title, and interest in
+   and to the Software, including all intellectual property rights. No rights are granted
+   except as expressly stated in this license.
+
+4. Termination. This license terminates automatically if you breach any of its terms. On
+   termination you must stop using the Software and destroy all copies in your possession.
+   Sections 3, 5, and 6 survive termination.
+
+5. No warranty. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+   PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+
+6. Limitation of liability. TO THE MAXIMUM EXTENT PERMITTED BY LAW, IN NO EVENT WILL antics
+   OR ITS OPERATOR BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR
+   PUNITIVE DAMAGES, OR FOR ANY LOSS OF PROFITS OR DATA, ARISING OUT OF OR RELATED TO THE
+   SOFTWARE OR THIS LICENSE.
+
+Contact: hello@antics.gg
