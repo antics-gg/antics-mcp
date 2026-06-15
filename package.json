@@ -1,6 +1,7 @@
 {
   "name": "antics-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
+  "mcpName": "io.github.antics-gg/antics-mcp",
   "description": "Multiplayer for your game, in one prompt — an MCP server that lets an AI agent deploy a web game to a playable multiplayer URL (rooms, state sync, leaderboards).",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
