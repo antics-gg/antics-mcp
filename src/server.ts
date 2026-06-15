@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * antics MCP server (stdio). Thin wrapper that exposes the 4 tools over the Model Context
  * Protocol so an agent can generate → deploy → get a playable URL in one conversation
