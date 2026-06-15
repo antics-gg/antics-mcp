@@ -24,6 +24,24 @@ function isAuthError(e: unknown): boolean {
   return e instanceof ApiError && e.status === 401;
 }
 
+export async function getDocsTool(client: ApiClient): Promise<ToolResult> {
+  // The full SDK API + working examples live in one file (llms.txt), served by the same box
+  // that hosts games — so it always matches the SDK version deployed games import.
+  const url = `${client.baseUrl}/llms.txt`;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return { text: await res.text(), data: { url } };
+  } catch (e) {
+    return {
+      text:
+        `Couldn't fetch the API reference from ${url} (${e instanceof Error ? e.message : "error"}). ` +
+        `Open ${url} directly — it is the complete antics SDK API in one file.`,
+      data: { url, error: true },
+    };
+  }
+}
+
 export async function deployGameTool(
   client: ApiClient,
   args: { html: string; projectId?: string },

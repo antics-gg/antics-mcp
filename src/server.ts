@@ -11,9 +11,31 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { ApiClient, loadCredentials } from "antics-client";
-import { createProjectTool, deployGameTool, getLeaderboardTool, listProjectsTool, type ToolResult } from "./tools.js";
+import {
+  createProjectTool,
+  deployGameTool,
+  getDocsTool,
+  getLeaderboardTool,
+  listProjectsTool,
+  type ToolResult,
+} from "./tools.js";
 
 const wrap = (r: ToolResult) => ({ content: [{ type: "text" as const, text: r.text }] });
+
+// Shown to the agent on connect, so it builds against the real SDK instead of probing the
+// platform or inventing an API (the common failure mode without this).
+const INSTRUCTIONS = `antics deploys a single self-contained HTML file as a LIVE multiplayer web game — rooms, real-time state sync, and leaderboards.
+
+Flow: write ONE HTML file that uses the antics browser SDK, then call deploy_game with that HTML. You get back a /r/<code> link to share; opening it on two devices plays together.
+
+Before writing anything non-trivial, call get_docs — it returns the complete SDK API plus working examples. The essentials:
+- Import same-origin (the platform serves it): import { joinRoom } from "/sdk/v1.js"
+- const room = await joinRoom({})  // zero-config when hosted by antics: it auto-detects the server and room code
+- Shared, host-authoritative state: room.setState({...}) / room.onState((state, from) => {})  // only the host may write it; gate with room.isHost
+- Per-player state: room.me.setState({...}) / room.onPlayerState((player, state) => {})
+- Events: room.send(type, payload) / room.on(type, (payload, from) => {})
+- Leaderboard: await room.submitScore(n)
+Do NOT fetch the SDK source or invent a different API — call get_docs and follow it.`;
 
 async function main(): Promise<void> {
   const creds = await loadCredentials();
@@ -22,11 +44,18 @@ async function main(): Promise<void> {
     ...(creds.token ? { token: creds.token } : {}),
   });
 
-  const server = new McpServer({ name: "antics", version: "0.1.0" });
+  const server = new McpServer({ name: "antics", version: "0.1.0" }, { instructions: INSTRUCTIONS });
+
+  server.tool(
+    "get_docs",
+    "Get the complete antics SDK API reference + working examples (llms.txt). Call this BEFORE writing a game so it integrates correctly in one shot.",
+    {},
+    async () => wrap(await getDocsTool(client)),
+  );
 
   server.tool(
     "deploy_game",
-    "Deploy a single HTML game file and get a playable multiplayer URL (keyless if no projectId).",
+    "Deploy a single HTML game file and get a playable multiplayer URL (keyless if no projectId). Write the game against the antics SDK first — call get_docs if you haven't.",
     { html: z.string().describe("The full HTML of the game (single file)."), projectId: z.string().optional() },
     async (args) => wrap(await deployGameTool(client, args)),
   );
