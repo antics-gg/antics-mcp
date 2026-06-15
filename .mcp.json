@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "antics": {
+      "command": "npx",
+      "args": ["-y", "antics-mcp"]
+    }
+  }
+}
