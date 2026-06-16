@@ -4,9 +4,10 @@
 that lets an AI agent generate a web game and deploy it to a **playable multiplayer URL** —
 rooms, live state sync, and leaderboards — inside a single conversation.
 
-AI can write a whole game as one HTML file, but it can't stand up a server, so everything it
-builds is single-player. `antics-mcp` is the missing piece: your agent writes the game, calls
-one tool, and hands you back a link your friends can open. No backend, no player accounts.
+AI can write a whole game — a single HTML file or a multi-file project — but it can't stand up
+a server, so everything it builds is single-player. `antics-mcp` is the missing piece: your
+agent writes the game, calls one tool, and hands you back a link your friends can open. No
+backend, no player accounts.
 
 → [antics.gg](https://antics.gg) · full API in one file: [antics.gg/llms.txt](https://antics.gg/llms.txt)
 
@@ -39,7 +40,7 @@ and returns a playable URL — no copy-paste, no site visit, no login.
 
 | Tool | What it does | Login? |
 |------|--------------|--------|
-| **`deploy_game`** | Deploy a single HTML game file → returns a playable multiplayer URL. Keyless (ephemeral room) unless given a `projectId`. | No |
+| **`deploy_game`** | Deploy a game (`html` for a single file, or `files` for a multi-file project) → returns a playable multiplayer URL. Keyless (ephemeral room) unless given a `projectId`. | No |
 | **`create_project`** | Create a project; returns its id, publishable key (`pk_`), and secret key (`sk_`, shown once). | Yes |
 | **`get_leaderboard`** | Read a project's leaderboard (top scores). | Yes |
 | **`list_projects`** | List your projects. | Yes |

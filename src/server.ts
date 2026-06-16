@@ -55,8 +55,16 @@ async function main(): Promise<void> {
 
   server.tool(
     "deploy_game",
-    "Deploy a single HTML game file and get a playable multiplayer URL (keyless if no projectId). Write the game against the antics SDK first — call get_docs if you haven't.",
-    { html: z.string().describe("The full HTML of the game (single file)."), projectId: z.string().optional() },
+    "Deploy a game and get a playable multiplayer URL (keyless if no projectId). Pass a single HTML file as `html`, OR a multi-file project as `files` (a path -> content map, e.g. index.html + game.js + styles.css; binary assets as data: URIs). Write the game against the antics SDK first — call get_docs if you haven't.",
+    {
+      html: z.string().optional().describe("The full HTML of a single-file game."),
+      files: z
+        .record(z.string())
+        .optional()
+        .describe('Multi-file project: { "index.html": "...", "game.js": "...", "styles.css": "..." }. Entry is index.html unless `entry` is set.'),
+      entry: z.string().optional().describe("Entry file path when it is not index.html."),
+      projectId: z.string().optional(),
+    },
     async (args) => wrap(await deployGameTool(client, args)),
   );
 

@@ -44,12 +44,17 @@ export async function getDocsTool(client: ApiClient): Promise<ToolResult> {
 
 export async function deployGameTool(
   client: ApiClient,
-  args: { html: string; projectId?: string },
+  args: { html?: string; files?: Record<string, string>; entry?: string; projectId?: string },
 ): Promise<ToolResult> {
-  const r = await client.deployGame(args.html, args.projectId ? { project: args.projectId } : {});
+  const project = args.projectId ? { project: args.projectId } : {};
+  // Prefer a multi-file project when given; fall back to a single HTML file.
+  const r = args.files
+    ? await client.deployProject(args.files, { ...project, ...(args.entry ? { entry: args.entry } : {}) })
+    : await client.deployGame(args.html ?? "", project);
+  const what = r.files ? `${r.files} files, ${r.size} bytes` : `${r.size} bytes`;
   return {
     text:
-      `Deployed (${r.size} bytes).\n` +
+      `Deployed (${what}).\n` +
       `Play / start a session: ${r.playUrl}\n` +
       `It redirects to a /r/<code> URL — share THAT link so others join the same room.`,
     data: r,
