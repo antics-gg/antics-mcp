@@ -24,9 +24,9 @@ const wrap = (r: ToolResult) => ({ content: [{ type: "text" as const, text: r.te
 
 // Shown to the agent on connect, so it builds against the real SDK instead of probing the
 // platform or inventing an API (the common failure mode without this).
-const INSTRUCTIONS = `antics deploys a single self-contained HTML file as a LIVE multiplayer web game — rooms, real-time state sync, and leaderboards.
+const INSTRUCTIONS = `antics deploys a web game — a single self-contained HTML file OR a multi-file project — as a LIVE multiplayer web game with rooms, real-time state sync, and leaderboards.
 
-Flow: write ONE HTML file that uses the antics browser SDK, then call deploy_game with that HTML. You get back a /r/<code> link to share; opening it on two devices plays together.
+Flow: build the game against the antics browser SDK, then call deploy_game. For a one-file game pass it as \`html\`; for a real project (HTML + JS + CSS + assets) pass \`files\` (a path -> content map; binary assets as data: URIs; entry is index.html). You get back a /r/<code> link to share; opening it on two devices plays together.
 
 Before writing anything non-trivial, call get_docs — it returns the complete SDK API plus working examples. The essentials:
 - Import same-origin (the platform serves it): import { joinRoom } from "/sdk/v1.js"
