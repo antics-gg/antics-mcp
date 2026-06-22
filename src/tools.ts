@@ -52,11 +52,19 @@ export async function deployGameTool(
     ? await client.deployProject(args.files, { ...project, ...(args.entry ? { entry: args.entry } : {}) })
     : await client.deployGame(args.html ?? "", project);
   const what = r.files ? `${r.files} files, ${r.size} bytes` : `${r.size} bytes`;
+  // Keyless deploys (no projectId) get an ephemeral 24h link. Surface that plus the upgrade path
+  // at the moment of delight, so the user isn't surprised when the link expires and knows how to
+  // make it permanent. Keyed deploys are already persistent, so no nudge.
+  const keylessNote = args.projectId
+    ? ""
+    : `\nNote: this is a keyless deploy, so the link stays live for 24h. To make it permanent ` +
+      "(plus persistent leaderboards and 16-player rooms), run `npx antics-cli login` and redeploy under a project.";
   return {
     text:
       `Deployed (${what}).\n` +
       `Play / start a session: ${r.playUrl}\n` +
-      `It redirects to a /r/<code> URL — share THAT link so others join the same room.`,
+      `It redirects to a /r/<code> URL — share THAT link so others join the same room.` +
+      keylessNote,
     data: r,
   };
 }
