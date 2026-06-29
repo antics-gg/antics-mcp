@@ -17,6 +17,7 @@ import {
   getDocsTool,
   getLeaderboardTool,
   listProjectsTool,
+  setSharePreviewTool,
   type ToolResult,
 } from "./tools.js";
 
@@ -35,6 +36,7 @@ Before writing anything non-trivial, call get_docs — it returns the complete S
 - Per-player state: room.me.setState({...}) / room.onPlayerState((player, state) => {})
 - Events: room.send(type, payload) / room.on(type, (payload, from) => {})
 - Leaderboard: await room.submitScore(n)
+After deploying under a project, call set_share_preview to brand how its room links unfurl — set the title (name), description, and image (an https URL or uploaded image bytes).
 Do NOT fetch the SDK source or invent a different API — call get_docs and follow it.`;
 
 async function main(): Promise<void> {
@@ -84,6 +86,20 @@ async function main(): Promise<void> {
 
   server.tool("list_projects", "List your projects (requires login).", {}, async () =>
     wrap(await listProjectsTool(client)),
+  );
+
+  server.tool(
+    "set_share_preview",
+    "Brand how a project's room links unfurl in chats/social (Discord, Slack, iMessage, X). Owner-scoped — needs login. Set any of: name (the link title), description (the blurb; pass \"\" to clear), and an image via imageUrl (https) OR imageData (base64 or data: URI — uploaded & hosted) OR clearImage:true to revert to the default. Only one image action per call.",
+    {
+      projectId: z.string().describe("The project whose share preview to set."),
+      name: z.string().optional().describe("Unfurl title / game rename. Non-empty, ≤ 80 chars."),
+      description: z.string().optional().describe('Unfurl description, ≤ 200 chars. Pass "" to clear it.'),
+      imageUrl: z.string().optional().describe("External https:// image URL (stored as-is; recommended 1200×630)."),
+      imageData: z.string().optional().describe("Image as base64 or a data: URI (PNG/JPEG/WebP, ≤ 2 MB) — uploaded and hosted."),
+      clearImage: z.boolean().optional().describe("Revert the image to the default /og.png."),
+    },
+    async (args) => wrap(await setSharePreviewTool(client, args)),
   );
 
   await server.connect(new StdioServerTransport());

@@ -10,6 +10,7 @@
  */
 
 import { ApiError, type ApiClient } from "antics-client";
+import { parseImageData } from "./image.js";
 
 export interface ToolResult {
   text: string;
@@ -110,5 +111,77 @@ export async function listProjectsTool(client: ApiClient): Promise<ToolResult> {
   } catch (e) {
     if (isAuthError(e)) return { text: LOGIN_HELP, data: null };
     throw e;
+  }
+}
+
+/**
+ * Brand how a project's room links unfurl: set the title (name), description, and image.
+ * Owner-scoped. Image is set by https URL, by uploaded bytes (base64/data: URI), or cleared —
+ * at most one of those per call (rejected up front so a confused agent never half-mutates).
+ * Meta is applied first, then the image; on a later failure the message says what already
+ * applied so the agent can retry just the rest.
+ */
+export async function setSharePreviewTool(
+  client: ApiClient,
+  args: {
+    projectId: string;
+    name?: string;
+    description?: string;
+    imageUrl?: string;
+    imageData?: string;
+    clearImage?: boolean;
+  },
+): Promise<ToolResult> {
+  const imageActions = [args.imageUrl !== undefined, args.imageData !== undefined, args.clearImage === true].filter(
+    Boolean,
+  ).length;
+  if (imageActions > 1) {
+    return { text: "Pick one image action per call: imageUrl, imageData, or clearImage.", data: null };
+  }
+
+  const applied: string[] = [];
+  try {
+    if (args.name !== undefined || args.description !== undefined) {
+      const patch: { name?: string; description?: string | null } = {};
+      if (args.name !== undefined) patch.name = args.name;
+      if (args.description !== undefined) patch.description = args.description.trim() || null;
+      await client.updateProjectMeta(args.projectId, patch);
+      if (args.name !== undefined) applied.push("name");
+      if (args.description !== undefined) applied.push(patch.description === null ? "cleared description" : "description");
+    }
+
+    if (args.imageUrl !== undefined) {
+      await client.setProjectOgImageUrl(args.projectId, args.imageUrl);
+      applied.push("image (URL)");
+    } else if (args.imageData !== undefined) {
+      const { bytes, contentType } = parseImageData(args.imageData);
+      await client.uploadProjectOgImage(args.projectId, bytes, contentType);
+      applied.push("uploaded image");
+    } else if (args.clearImage) {
+      await client.clearProjectOgImage(args.projectId);
+      applied.push("cleared image");
+    }
+  } catch (e) {
+    if (isAuthError(e)) return { text: LOGIN_HELP, data: null };
+    const detail = e instanceof ApiError ? (e.hint ?? e.message) : e instanceof Error ? e.message : String(e);
+    const note = applied.length ? ` Already applied: ${applied.join(", ")}.` : "";
+    return { text: `Share preview update failed: ${detail}${note}`, data: null };
+  }
+
+  // Read-back is a separate step — a transient failure here must not be reported as a mutation
+  // failure, since the writes already landed.
+  try {
+    const p = await client.getProject(args.projectId);
+    return {
+      text:
+        (applied.length ? `Updated share preview: ${applied.join(", ")}.` : "No changes requested.") +
+        `\nname: ${p.name}` +
+        `\ndescription: ${p.ogDescription ?? "(default)"}` +
+        `\nimage: ${p.ogImageUrl ?? "(default /og.png)"}`,
+      data: p,
+    };
+  } catch {
+    const summary = applied.length ? `Updated share preview: ${applied.join(", ")}.` : "No changes requested.";
+    return { text: `${summary} (Couldn't read back the current values.)`, data: null };
   }
 }

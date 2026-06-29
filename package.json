@@ -1,6 +1,6 @@
 {
   "name": "antics-mcp",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "mcpName": "io.github.antics-gg/antics-mcp",
   "description": "Multiplayer for your game, in one prompt — an MCP server that lets an AI agent deploy a web game to a playable multiplayer URL (rooms, state sync, leaderboards).",
   "license": "SEE LICENSE IN LICENSE",
@@ -41,7 +41,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "antics-client": "^0.1.2",
+    "antics-client": "^0.1.3",
     "@modelcontextprotocol/sdk": "^1.12.0",
     "zod": "^3.24.1"
   },
