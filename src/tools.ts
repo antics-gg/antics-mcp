@@ -47,11 +47,34 @@ export async function deployGameTool(
   client: ApiClient,
   args: { html?: string; files?: Record<string, string>; entry?: string; projectId?: string },
 ): Promise<ToolResult> {
+  // Both fields are optional in the schema, so a mis-shaped call can arrive with neither (or
+  // both). Deploying "" would return a "playable" URL to a blank page — poison for the agent
+  // self-correction loop — so fail with an actionable error instead. (An empty `files` map or
+  // whitespace-only `html` counts as absent.)
+  const hasFiles = !!args.files && Object.keys(args.files).length > 0;
+  const hasHtml = typeof args.html === "string" && args.html.trim().length > 0;
+  if (hasFiles && hasHtml) {
+    return {
+      text:
+        "deploy_game got both `html` and `files` — pass exactly one: `html` for a single " +
+        "self-contained HTML file, or `files` for a multi-file project (its entry is index.html).",
+      data: { error: true },
+    };
+  }
+  if (!hasFiles && !hasHtml) {
+    return {
+      text:
+        "deploy_game needs the game's code. Pass `html` with a full self-contained HTML file, " +
+        'or `files` with a path→content map ({ "index.html": "...", "game.js": "..." }). Build ' +
+        "the game against the antics SDK first — call get_docs for the API and a working example — then retry.",
+      data: { error: true },
+    };
+  }
   const project = args.projectId ? { project: args.projectId } : {};
   // Prefer a multi-file project when given; fall back to a single HTML file.
-  const r = args.files
-    ? await client.deployProject(args.files, { ...project, ...(args.entry ? { entry: args.entry } : {}) })
-    : await client.deployGame(args.html ?? "", project);
+  const r = hasFiles
+    ? await client.deployProject(args.files!, { ...project, ...(args.entry ? { entry: args.entry } : {}) })
+    : await client.deployGame(args.html!, project);
   const what = r.files ? `${r.files} files, ${r.size} bytes` : `${r.size} bytes`;
   // Keyless deploys (no projectId) get an ephemeral 24h link. Surface that plus the upgrade path
   // at the moment of delight, so the user isn't surprised when the link expires and knows how to
@@ -88,9 +111,9 @@ export async function createProjectTool(client: ApiClient, args: { name: string 
 
 export async function getLeaderboardTool(
   client: ApiClient,
-  args: { projectId: string; board?: string },
+  args: { projectId: string; board?: string; limit?: number },
 ): Promise<ToolResult> {
-  const entries = await client.getLeaderboard(args.projectId, args.board);
+  const entries = await client.getLeaderboard(args.projectId, args.board, args.limit);
   return {
     text: entries.length
       ? entries.map((e) => `${e.rank}. ${e.name} — ${e.score}`).join("\n")

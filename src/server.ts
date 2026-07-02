@@ -80,7 +80,7 @@ async function main(): Promise<void> {
   server.tool(
     "get_leaderboard",
     "Read a project's leaderboard (top scores).",
-    { projectId: z.string(), board: z.string().optional() },
+    { projectId: z.string(), board: z.string().optional(), limit: z.number().optional() },
     async (args) => wrap(await getLeaderboardTool(client, args)),
   );
 
