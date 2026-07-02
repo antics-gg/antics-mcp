@@ -44,6 +44,7 @@ and returns a playable URL — no copy-paste, no site visit, no login.
 | **`create_project`** | Create a project; returns its id, publishable key (`pk_`), and secret key (`sk_`, shown once). | Yes |
 | **`get_leaderboard`** | Read a project's leaderboard (top scores). | Yes |
 | **`list_projects`** | List your projects. | Yes |
+| **`set_share_preview`** | Brand how a project's room links unfurl on social — title, description, and image. | Yes |
 
 `deploy_game` works **without any login** — it returns an ephemeral, keyless URL you can share
 immediately (rooms hold 8 players and last 24h). To persist links + leaderboards and raise the
